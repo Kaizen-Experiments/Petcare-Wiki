@@ -1,0 +1,36 @@
+{
+  "id": "birds",
+  "name": "Birds",
+  "emoji": "🦜",
+  "count": "50+ species",
+  "fill": "#E6F1FB",
+  "tc": "#042C53",
+  "breeds": [
+    {
+      "id": "budgerigar",
+      "name": "Budgerigar",
+      "emoji": "🦜",
+      "tagline": "Small bird, enormous personality",
+      "tags": ["Social", "Vocal", "Playful"],
+      "lifespan": "5–10 yrs",
+      "size": "Small (25–35g)",
+      "origin": "Australia",
+      "overview": "Budgies are the world's third most popular pet. They can mimic speech, learn tricks, and form strong bonds with owners. One of the best starter birds for any age.",
+      "care": "Needs daily interaction. Cage should allow flight. Feed seeds, pellets, and fresh vegetables for balanced nutrition.",
+      "health": "Prone to respiratory infections, tumours, and nutritional deficiencies if fed seeds only."
+    },
+    {
+      "id": "african-grey",
+      "name": "African Grey Parrot",
+      "emoji": "🦅",
+      "tagline": "The most intelligent bird you'll ever meet",
+      "tags": ["Brilliant", "Sensitive", "Long-lived"],
+      "lifespan": "40–60 yrs",
+      "size": "Medium (400g)",
+      "origin": "West Africa",
+      "overview": "African Greys are the most cognitively advanced parrots — they develop large vocabularies, understand context, and form incredibly deep emotional bonds with owners.",
+      "care": "Requires 3–4 hours of interaction daily. Highly sensitive to change. Mental stimulation is non-negotiable.",
+      "health": "Prone to feather destruction if stressed, calcium deficiency, and psittacine beak and feather disease."
+    }
+  ]
+}

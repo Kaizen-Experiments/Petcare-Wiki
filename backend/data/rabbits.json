@@ -1,0 +1,23 @@
+{
+  "id": "rabbits",
+  "name": "Rabbits",
+  "emoji": "🐰",
+  "count": "50+ breeds",
+  "fill": "#FCEBEB",
+  "tc": "#501313",
+  "breeds": [
+    {
+      "id": "holland-lop",
+      "name": "Holland Lop",
+      "emoji": "🐰",
+      "tagline": "Floppy-eared, full of charm",
+      "tags": ["Gentle", "Sociable", "Compact"],
+      "lifespan": "7–10 yrs",
+      "size": "Small (2–4 lbs)",
+      "origin": "Netherlands",
+      "overview": "Holland Lops are the world's most popular rabbit. Their drooping ears, compact bodies, and gentle temperament make them ideal house companions for families and individuals alike.",
+      "care": "Daily exercise outside cage required. Benefits from a companion rabbit. 80% of diet should be hay. Easily litter-trained.",
+      "health": "Dental malocclusion common. GI stasis is a digestive emergency — watch for any changes in eating or droppings."
+    }
+  ]
+}

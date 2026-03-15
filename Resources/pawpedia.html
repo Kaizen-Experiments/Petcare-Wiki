@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawPedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f0;
+      --color-background-tertiary: #eeede8;
+      --color-text-primary: #1a1a18;
+      --color-text-secondary: #5f5e5a;
+      --color-text-tertiary: #888780;
+      --color-border-tertiary: rgba(0,0,0,0.12);
+      --color-border-secondary: rgba(0,0,0,0.22);
+      --color-border-primary: rgba(0,0,0,0.35);
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --border-radius-xl: 16px;
+      --font-sans: 'Nunito', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1e1e1c;
+        --color-background-secondary: #2a2a27;
+        --color-background-tertiary: #323230;
+        --color-text-primary: #f0efe8;
+        --color-text-secondary: #b4b2a9;
+        --color-text-tertiary: #888780;
+        --color-border-tertiary: rgba(255,255,255,0.1);
+        --color-border-secondary: rgba(255,255,255,0.18);
+        --color-border-primary: rgba(255,255,255,0.28);
+      }
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background-tertiary);
+      color: var(--color-text-primary);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      display: flex;
+      width: 100%;
+      max-width: 1100px;
+      height: 92vh;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-xl);
+      overflow: hidden;
+      background: var(--color-background-primary);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    }
+
+    /* ── Sidebar ── */
+    #sb {
+      width: 244px;
+      min-width: 244px;
+      border-right: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      flex-direction: column;
+      background: var(--color-background-secondary);
+      overflow-y: auto;
+    }
+
+    #main {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    #main.chat-mode {
+      overflow: hidden;
+    }
+
+    /* ── History item ── */
+    .hi {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: background 0.12s;
+      margin: 0 6px;
+    }
+
+    .hi:hover { background: var(--color-background-primary); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: var(--color-border-primary); }
+
+    /* ── Tags ── */
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* ── Buttons ── */
+    .btn-a {
+      background: #EF9F27;
+      border: none;
+      border-radius: var(--border-radius-md);
+      padding: 9px 18px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: #412402;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-a:hover { opacity: 0.85; }
+
+    .btn-b {
+      background: transparent;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: background 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn-b:hover { background: var(--color-background-secondary); }
+
+    /* ── Inputs ── */
+    input[type=text], textarea {
+      font-family: var(--font-sans);
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-lg);
+      padding: 10px 16px;
+      font-size: 14px;
+      color: var(--color-text-primary);
+      background: var(--color-background-primary);
+      width: 100%;
+    }
+
+    input[type=text]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--color-border-primary);
+    }
+
+    textarea {
+      resize: none;
+      overflow-y: auto;
+    }
+
+    /* ── Typing dots ── */
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ⚠️  Replace with your Anthropic API key -->
+<script>
+  const ANTHROPIC_API_KEY = 'YOUR_API_KEY_HERE';
+</script>
+
+<div id="app">
+  <div id="sb">
+    <div style="padding:14px 12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="font-family:'Fredoka',sans-serif;font-size:19px;font-weight:600;color:var(--color-text-primary);margin-bottom:10px">PawPedia</div>
+      <button class="btn-a" style="width:100%;font-size:12px;padding:8px 0" onclick="startChat(null)">+ New conversation</button>
+    </div>
+    <div style="padding:10px 6px 4px 14px;font-size:11px;color:var(--color-text-tertiary);font-weight:700;letter-spacing:0.06em">RECENT</div>
+    <div id="sb-list"></div>
+  </div>
+  <div id="main"></div>
+</div>
+
+<script>
+const PETS = [
+  {
+    id: 'dogs', name: 'Dogs', emoji: '🐕', count: '360+ breeds', fill: '#FAEEDA', tc: '#412402',
+    breeds: [
+      { id: 'golden-retriever', name: 'Golden Retriever', emoji: '🦮', tagline: "America's favourite family companion", tags: ['Friendly', 'Intelligent', 'Reliable'], lifespan: '10–12 yrs', size: 'Large (55–75 lbs)', origin: 'Scotland', overview: "The Golden Retriever is a medium-large dog known for its golden coat and gentle nature. Originally bred for retrieving waterfowl, Goldens are among the world's most beloved family dogs — patient, highly trainable, and relentlessly affectionate.", care: "Needs 1–2 hours of daily exercise. Brush 2–3x/week to manage shedding. Loves water and fetch. Highly food-motivated — great for training.", health: "Prone to hip dysplasia, certain cancers, and heart conditions. Regular vet checkups and joint supplements recommended from middle age." },
+      { id: 'french-bulldog', name: 'French Bulldog', emoji: '🐾', tagline: "Big city dog, even bigger personality", tags: ['Adaptable', 'Playful', 'Low energy'], lifespan: '10–12 yrs', size: 'Small (<28 lbs)', origin: 'France', overview: "French Bulldogs are compact, muscular dogs with distinctive bat ears, ideal for apartment living. They require minimal exercise and are famously devoted companions.", care: "Low exercise needs — short walks suffice. Clean facial folds regularly. Avoid hot weather and strenuous activity.", health: "Brachycephalic breed — prone to breathing issues, joint problems, and spinal conditions. Avoid overheating at all costs." },
+      { id: 'labrador', name: 'Labrador Retriever', emoji: '🐕', tagline: "Endless energy, endless love", tags: ['Outgoing', 'Gentle', 'Athletic'], lifespan: '11–13 yrs', size: 'Large (55–80 lbs)', origin: 'Canada', overview: "Labs have been among the most popular dogs for decades. Athletic, playful, and devoted — they excel as family pets, service dogs, and sporting companions.", care: "High energy — needs vigorous daily exercise. Monitor food intake, prone to obesity. Sheds seasonally.", health: "Hip and elbow dysplasia common. Watch for eye conditions and obesity-related issues." }
+    ]
+  },
+  {
+    id: 'cats', name: 'Cats', emoji: '🐈', count: '70+ breeds', fill: '#E1F5EE', tc: '#04342C',
+    breeds: [
+      { id: 'persian', name: 'Persian', emoji: '😸', tagline: "The ultimate lap cat", tags: ['Calm', 'Gentle', 'Quiet'], lifespan: '12–17 yrs', size: 'Medium (7–12 lbs)', origin: 'Iran', overview: "Persians are the quintessential indoor cat — long silky coats, flat faces, and an endlessly calm demeanour. They prefer quiet homes and bond deeply with their people.", care: "Daily grooming essential to prevent mats. Keep strictly indoors. Clean eyes and face daily due to facial structure.", health: "Prone to polycystic kidney disease, respiratory issues, and dental crowding. Regular vet visits key." },
+      { id: 'siamese', name: 'Siamese', emoji: '🐱', tagline: "Vocal, social, endlessly curious", tags: ['Vocal', 'Social', 'Intelligent'], lifespan: '12–20 yrs', size: 'Medium (6–14 lbs)', origin: 'Thailand', overview: "One of the oldest cat breeds, Siamese are famous for their blue eyes, colour-point coats, and famously loud voices. They form intense bonds and hate being ignored.", care: "Thrives on attention — doesn't do well alone for long. Minimal grooming needed. Lots of interactive play.", health: "Prone to dental issues and respiratory conditions. Generally long-lived with proper care." },
+      { id: 'maine-coon', name: 'Maine Coon', emoji: '🦁', tagline: "The gentle giant of the cat world", tags: ['Dog-like', 'Playful', 'Friendly'], lifespan: '12–15 yrs', size: 'Large (8–18 lbs)', origin: 'USA', overview: "Maine Coons are the largest domestic cat breed — tufted ears, bushy tails, and surprisingly dog-like personalities. They're sociable, curious, and great with kids.", care: "Brush 2x/week. Loves interactive play and puzzle feeders. Handles cold well but keep indoors.", health: "Prone to hypertrophic cardiomyopathy and hip dysplasia. Regular cardiac screenings from age 2 recommended." }
+    ]
+  },
+  {
+    id: 'birds', name: 'Birds', emoji: '🦜', count: '50+ species', fill: '#E6F1FB', tc: '#042C53',
+    breeds: [
+      { id: 'budgerigar', name: 'Budgerigar', emoji: '🦜', tagline: "Small bird, enormous personality", tags: ['Social', 'Vocal', 'Playful'], lifespan: '5–10 yrs', size: 'Small (25–35g)', origin: 'Australia', overview: "Budgies are the world's third most popular pet. They can mimic speech, learn tricks, and form strong bonds with owners. One of the best starter birds for any age.", care: "Needs daily interaction. Cage should allow flight. Feed seeds, pellets, and fresh vegetables for balanced nutrition.", health: "Prone to respiratory infections, tumours, and nutritional deficiencies if fed seeds only." },
+      { id: 'african-grey', name: 'African Grey Parrot', emoji: '🦅', tagline: "The most intelligent bird you'll ever meet", tags: ['Brilliant', 'Sensitive', 'Long-lived'], lifespan: '40–60 yrs', size: 'Medium (400g)', origin: 'West Africa', overview: "African Greys are the most cognitively advanced parrots — they develop large vocabularies, understand context, and form incredibly deep emotional bonds with owners.", care: "Requires 3–4 hours of interaction daily. Highly sensitive to change. Mental stimulation is non-negotiable.", health: "Prone to feather destruction if stressed, calcium deficiency, and psittacine beak and feather disease." }
+    ]
+  },
+  {
+    id: 'fish', name: 'Fish', emoji: '🐠', count: '100+ species', fill: '#EEEDFE', tc: '#26215C',
+    breeds: [
+      { id: 'betta', name: 'Betta Fish', emoji: '🐟', tagline: "Living art for your home", tags: ['Vibrant', 'Independent', 'Hardy'], lifespan: '2–5 yrs', size: 'Small (3 inches)', origin: 'SE Asia', overview: "Betta fish are famous for spectacular fins and iridescent colours. Males are solitary — keep alone. Despite their delicate appearance, they're relatively hardy and rewarding to keep.", care: "Minimum 5-gallon heated tank (76–82°F), gentle filtration, regular partial water changes.", health: "Prone to fin rot, ich, and swim bladder disorders. Avoid overfeeding and poor water quality." },
+      { id: 'goldfish', name: 'Goldfish', emoji: '🐠', tagline: "The original first pet", tags: ['Hardy', 'Social', 'Long-lived'], lifespan: '10–15 yrs', size: 'Variable', origin: 'China', overview: "Goldfish are one of the earliest domesticated fish, available in dozens of varieties. With proper care they live well over a decade and actually recognise their owners.", care: "Need more space than people assume — 20+ gallons for fancy varieties. Strong filtration is essential.", health: "Prone to bacterial infections and swim bladder issues. Water quality is the single biggest factor." }
+    ]
+  },
+  {
+    id: 'rabbits', name: 'Rabbits', emoji: '🐰', count: '50+ breeds', fill: '#FCEBEB', tc: '#501313',
+    breeds: [
+      { id: 'holland-lop', name: 'Holland Lop', emoji: '🐰', tagline: "Floppy-eared, full of charm", tags: ['Gentle', 'Sociable', 'Compact'], lifespan: '7–10 yrs', size: 'Small (2–4 lbs)', origin: 'Netherlands', overview: "Holland Lops are the world's most popular rabbit. Their drooping ears, compact bodies, and gentle temperament make them ideal house companions for families and individuals alike.", care: "Daily exercise outside cage required. Benefits from a companion rabbit. 80% of diet should be hay. Easily litter-trained.", health: "Dental malocclusion common. GI stasis is a digestive emergency — watch for any changes in eating or droppings." }
+    ]
+  }
+];
+
+const SEED_HIST = [
+  { id: 's1', type: 'chat', label: '💬', title: 'Are Maine Coons good with kids?', time: '2 min ago' },
+  { id: 's2', type: 'pet',  label: '🦮', title: 'Golden Retriever', time: '12 min ago' },
+  { id: 's3', type: 'chat', label: '💬', title: 'Best fish for beginners', time: '1 hr ago' },
+  { id: 's4', type: 'pet',  label: '🐾', title: 'French Bulldog', time: '3 hrs ago' },
+  { id: 's5', type: 'chat', label: '💬', title: 'Introducing a cat to a dog', time: 'Yesterday' },
+  { id: 's6', type: 'pet',  label: '🦜', title: 'Budgerigar', time: 'Yesterday' }
+];
+
+let S = { view: 'home', activePet: null, chatCtx: null, msgs: [], hist: [...SEED_HIST], q: '', loading: false };
+
+function addHist(item) {
+  S.hist = [{ id: 'h' + Date.now(), ...item, time: 'Just now' }, ...S.hist];
+  renderSB();
+}
+
+function renderSB() {
+  document.getElementById('sb-list').innerHTML = S.hist.map(h => `
+    <div class="hi">
+      <span style="font-size:15px;flex-shrink:0">${h.label || '💬'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--color-text-primary);font-weight:500">${h.title}</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:1px">${h.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function goHome() {
+  S.view = 'home';
+  const m = document.getElementById('main');
+  m.className = '';
+  m.style.overflow = 'auto';
+  renderHome();
+}
+
+function renderHome() {
+  const q = S.q.toLowerCase();
+  const sps = q
+    ? PETS.map(s => ({ ...s, breeds: s.breeds.filter(b => b.name.toLowerCase().includes(q) || b.tags.some(t => t.toLowerCase().includes(q))) })).filter(s => s.breeds.length > 0 || s.name.toLowerCase().includes(q))
+    : PETS;
+
+  document.getElementById('main').innerHTML = `
+    <div style="max-width:780px;margin:0 auto;padding:2rem 1.5rem">
+      <div style="text-align:center;margin-bottom:1.75rem">
+        <div style="font-family:'Fredoka',sans-serif;font-size:36px;font-weight:600;color:var(--color-text-primary)">PawPedia</div>
+        <div style="font-size:14px;color:var(--color-text-secondary);margin-top:6px">Search any species or breed — or just ask</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:1.75rem">
+        <input type="text" placeholder="Search breeds, species, traits..." value="${S.q}" oninput="S.q=this.value;renderHome()" style="flex:1;font-size:14px;padding:10px 16px">
+        <button class="btn-a" onclick="startChat(null)" style="padding:10px 18px;border-radius:var(--border-radius-lg);font-size:13px">💬 Ask anything</button>
+      </div>
+      ${sps.map(s => `
+        <div style="margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:20px">${s.emoji}</span>
+            <span style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:var(--color-text-primary)">${s.name}</span>
+            <span style="font-size:11px;color:var(--color-text-tertiary)">${s.count}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">
+            ${s.breeds.map(b => `
+              <div class="card" onclick="openPet('${s.id}','${b.id}')">
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+                  <span style="font-size:22px">${b.emoji}</span>
+                  <div>
+                    <div style="font-weight:700;font-size:13px;color:var(--color-text-primary)">${b.name}</div>
+                    <div style="font-size:11px;color:var(--color-text-secondary)">${b.origin}</div>
+                  </div>
+                </div>
+                <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:9px;line-height:1.4">${b.tagline}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">
+                  ${b.tags.map(t => `<span class="tag" style="background:${s.fill};color:${s.tc}">${t}</span>`).join('')}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function openPet(sid, bid) {
+  const sp = PETS.find(s => s.id === sid);
+  const b = sp.breeds.find(b => b.id === bid);
+  S.activePet = { ...b, speciesId: sid };
+  S.view = 'pet';
+  addHist({ type: 'pet', label: b.emoji, title: b.name });
+  const m = document.getElementById('main');
+  m.className = '';
+  m.style.overflow = 'auto';
+  renderPet();
+}
+
+function renderPet() {
+  const p = S.activePet;
+  const sp = PETS.find(s => s.id === p.speciesId);
+  document.getElementById('main').innerHTML = `
+    <div style="max-width:660px;margin:0 auto;padding:1.5rem">
+      <button class="btn-b" style="font-size:12px;margin-bottom:1.25rem;padding:6px 12px" onclick="goHome()">← All pets</button>
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:1.25rem">
+        <span style="font-size:48px;line-height:1.1">${p.emoji}</span>
+        <div>
+          <div style="font-family:'Fredoka',sans-serif;font-size:30px;font-weight:600;color:var(--color-text-primary);line-height:1.1">${p.name}</div>
+          <div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">${p.tagline}</div>
+          <div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap">
+            ${p.tags.map(t => `<span class="tag" style="background:${sp.fill};color:${sp.tc}">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:1.25rem">
+        ${[['Lifespan', p.lifespan], ['Size', p.size], ['Origin', p.origin]].map(([l, v]) => `
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:11px">
+            <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:700;letter-spacing:0.06em;margin-bottom:3px">${l.toUpperCase()}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--color-text-primary)">${v}</div>
+          </div>`).join('')}
+      </div>
+      ${[['Overview', p.overview], ['Care & keeping', p.care], ['Health notes', p.health]].map(([h, t]) => `
+        <div style="margin-bottom:1.1rem">
+          <div style="font-family:'Fredoka',sans-serif;font-size:17px;font-weight:600;color:var(--color-text-primary);margin-bottom:5px">${h}</div>
+          <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.65">${t}</div>
+        </div>`).join('')}
+      <div style="margin-top:1.5rem;padding:1rem 1.25rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);display:flex;align-items:center;justify-content:space-between;gap:1rem;border:0.5px solid var(--color-border-tertiary)">
+        <div>
+          <div style="font-weight:700;font-size:13px;color:var(--color-text-primary)">Questions about ${p.name}s?</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Chat with our pet expert</div>
+        </div>
+        <button class="btn-a" onclick="startChat(S.activePet)" style="font-size:12px;padding:8px 16px;border-radius:var(--border-radius-lg)">💬 Ask about ${p.name}s</button>
+      </div>
+    </div>`;
+}
+
+function startChat(ctx) {
+  S.chatCtx = ctx;
+  S.msgs = [];
+  S.view = 'chat';
+  const title = ctx ? `Chat about ${ctx.name}s` : 'New conversation';
+  addHist({ type: 'chat', label: '💬', title });
+  const m = document.getElementById('main');
+  m.classList.add('chat-mode');
+  m.style.overflow = 'hidden';
+  renderChat();
+}
+
+function renderChat() {
+  const ctx = S.chatCtx;
+  const appHeight = document.getElementById('app').offsetHeight;
+
+  const msgsHtml = S.msgs.length === 0
+    ? `<div style="text-align:center;padding:2rem 1rem;color:var(--color-text-tertiary);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-size:28px;margin-bottom:10px">${ctx ? ctx.emoji : '🐾'}</div>
+        <div style="font-size:14px;font-weight:600;color:var(--color-text-secondary);margin-bottom:5px">${ctx ? `Ask me anything about ${ctx.name}s` : 'Ask anything about any pet'}</div>
+        <div style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px">Diet, behaviour, care, health, breeds — I've got you</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+          ${(ctx
+            ? [`What do ${ctx.name}s eat?`, `How do I care for a ${ctx.name}?`, `Common health issues?`]
+            : [`Best dog for apartments?`, `How long do cats live?`, `Good starter fish?`]
+          ).map(q => `<button class="btn-b" style="font-size:12px;padding:6px 12px" onclick="sendMsg('${q.replace(/'/g, "\\'")}')">${q}</button>`).join('')}
+        </div>
+      </div>`
+    : S.msgs.map(m => `
+        <div style="display:flex;${m.role === 'user' ? 'justify-content:flex-end' : ''};gap:9px;align-items:flex-end">
+          ${m.role === 'assistant' ? `<div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:13px">🐾</div>` : ''}
+          <div style="max-width:74%;padding:9px 13px;border-radius:${m.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};font-size:13px;line-height:1.6;${m.role === 'user' ? 'background:#EF9F27;color:#412402;font-weight:600' : 'background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)'}">${m.content.replace(/\n/g, '<br>')}</div>
+        </div>`).join('')
+      + (S.loading ? `<div style="display:flex;gap:9px;align-items:center"><div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:13px">🐾</div><div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:16px 16px 16px 4px;padding:11px 14px;display:flex;gap:4px;align-items:center">${[0, 1, 2].map(i => `<span style="width:5px;height:5px;border-radius:50%;background:var(--color-text-tertiary);display:inline-block;animation:bounce .9s ease-in-out ${i * 0.2}s infinite"></span>`).join('')}</div></div>` : '');
+
+  document.getElementById('main').innerHTML = `
+    <div style="display:flex;flex-direction:column;height:${appHeight}px">
+      <div style="padding:11px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);display:flex;align-items:center;gap:10px;flex-shrink:0">
+        ${ctx
+          ? `<span style="font-size:18px">${ctx.emoji}</span>
+             <div style="flex:1;min-width:0">
+               <div style="font-size:13px;font-weight:700;color:var(--color-text-primary)">Chatting about: ${ctx.name}s</div>
+               <div style="font-size:11px;color:var(--color-text-tertiary)">Breed-specific answers</div>
+             </div>
+             <button class="btn-b" style="font-size:11px;padding:5px 10px" onclick="openPet('${ctx.speciesId}','${ctx.id}')">View page →</button>`
+          : `<span style="font-size:15px">🐾</span>
+             <div>
+               <div style="font-family:'Fredoka',sans-serif;font-size:15px;font-weight:600;color:var(--color-text-primary)">Pet Expert Chat</div>
+               <div style="font-size:11px;color:var(--color-text-tertiary)">Ask about any species or breed</div>
+             </div>`}
+        <button class="btn-b" style="font-size:11px;padding:5px 10px;${ctx ? '' : 'margin-left:auto'}" onclick="goHome()">← Browse</button>
+      </div>
+      <div id="msgs" style="flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px">${msgsHtml}<div id="me"></div></div>
+      <div style="padding:10px 12px;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);flex-shrink:0">
+        <div style="display:flex;gap:7px;align-items:flex-end">
+          <textarea id="ci" rows="1" placeholder="Ask about any pet..." onkeydown="handleKey(event)" oninput="autoR(this)" style="max-height:100px;padding:9px 13px;font-size:13px;border-radius:var(--border-radius-lg)"></textarea>
+          <button class="btn-a" onclick="sendMsg()" style="height:40px;padding:0 16px;flex-shrink:0;border-radius:var(--border-radius-lg);font-size:16px">↑</button>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(() => { const e = document.getElementById('me'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 50);
+}
+
+async function sendMsg(text) {
+  const inp = document.getElementById('ci');
+  const msg = text || (inp && inp.value.trim());
+  if (!msg || S.loading) return;
+  if (inp) { inp.value = ''; inp.style.height = ''; }
+  S.msgs = [...S.msgs, { role: 'user', content: msg }];
+  S.loading = true;
+  renderChat();
+
+  const ctx = S.chatCtx;
+  const sys = ctx
+    ? `You are a friendly pet expert on PawPedia, inside the HealthWealth app. The user is on the ${ctx.name} page (a ${ctx.speciesId.replace('s', '')} breed). Answer warmly, use a relevant emoji occasionally, keep answers concise and genuinely helpful.`
+    : `You are a friendly, knowledgeable pet expert on PawPedia inside the HealthWealth app. Answer any pet question warmly. Use occasional relevant emoji. Keep answers concise and helpful.`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-allow-browser': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: sys,
+        messages: S.msgs.map(m => ({ role: m.role, content: m.content }))
+      })
+    });
+    const d = await r.json();
+    S.msgs = [...S.msgs, { role: 'assistant', content: d.content?.[0]?.text || "Couldn't get a response — try again!" }];
+  } catch (e) {
+    S.msgs = [...S.msgs, { role: 'assistant', content: "Something went wrong 🐾 Please try again." }];
+  }
+
+  S.loading = false;
+  renderChat();
+}
+
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+function autoR(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+
+renderHome();
+renderSB();
+</script>
+</body>
+</html>

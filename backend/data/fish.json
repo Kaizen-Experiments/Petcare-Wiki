@@ -1,0 +1,36 @@
+{
+  "id": "fish",
+  "name": "Fish",
+  "emoji": "🐠",
+  "count": "100+ species",
+  "fill": "#EEEDFE",
+  "tc": "#26215C",
+  "breeds": [
+    {
+      "id": "betta",
+      "name": "Betta Fish",
+      "emoji": "🐟",
+      "tagline": "Living art for your home",
+      "tags": ["Vibrant", "Independent", "Hardy"],
+      "lifespan": "2–5 yrs",
+      "size": "Small (3 inches)",
+      "origin": "SE Asia",
+      "overview": "Betta fish are famous for spectacular fins and iridescent colours. Males are solitary — keep alone. Despite their delicate appearance, they're relatively hardy and rewarding to keep.",
+      "care": "Minimum 5-gallon heated tank (76–82°F), gentle filtration, regular partial water changes.",
+      "health": "Prone to fin rot, ich, and swim bladder disorders. Avoid overfeeding and poor water quality."
+    },
+    {
+      "id": "goldfish",
+      "name": "Goldfish",
+      "emoji": "🐠",
+      "tagline": "The original first pet",
+      "tags": ["Hardy", "Social", "Long-lived"],
+      "lifespan": "10–15 yrs",
+      "size": "Variable",
+      "origin": "China",
+      "overview": "Goldfish are one of the earliest domesticated fish, available in dozens of varieties. With proper care they live well over a decade and actually recognise their owners.",
+      "care": "Need more space than people assume — 20+ gallons for fancy varieties. Strong filtration is essential.",
+      "health": "Prone to bacterial infections and swim bladder issues. Water quality is the single biggest factor."
+    }
+  ]
+}

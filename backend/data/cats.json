@@ -1,0 +1,49 @@
+{
+  "id": "cats",
+  "name": "Cats",
+  "emoji": "🐈",
+  "count": "70+ breeds",
+  "fill": "#E1F5EE",
+  "tc": "#04342C",
+  "breeds": [
+    {
+      "id": "persian",
+      "name": "Persian",
+      "emoji": "😸",
+      "tagline": "The ultimate lap cat",
+      "tags": ["Calm", "Gentle", "Quiet"],
+      "lifespan": "12–17 yrs",
+      "size": "Medium (7–12 lbs)",
+      "origin": "Iran",
+      "overview": "Persians are the quintessential indoor cat — long silky coats, flat faces, and an endlessly calm demeanour. They prefer quiet homes and bond deeply with their people.",
+      "care": "Daily grooming essential to prevent mats. Keep strictly indoors. Clean eyes and face daily due to facial structure.",
+      "health": "Prone to polycystic kidney disease, respiratory issues, and dental crowding. Regular vet visits key."
+    },
+    {
+      "id": "siamese",
+      "name": "Siamese",
+      "emoji": "🐱",
+      "tagline": "Vocal, social, endlessly curious",
+      "tags": ["Vocal", "Social", "Intelligent"],
+      "lifespan": "12–20 yrs",
+      "size": "Medium (6–14 lbs)",
+      "origin": "Thailand",
+      "overview": "One of the oldest cat breeds, Siamese are famous for their blue eyes, colour-point coats, and famously loud voices. They form intense bonds and hate being ignored.",
+      "care": "Thrives on attention — doesn't do well alone for long. Minimal grooming needed. Lots of interactive play.",
+      "health": "Prone to dental issues and respiratory conditions. Generally long-lived with proper care."
+    },
+    {
+      "id": "maine-coon",
+      "name": "Maine Coon",
+      "emoji": "🦁",
+      "tagline": "The gentle giant of the cat world",
+      "tags": ["Dog-like", "Playful", "Friendly"],
+      "lifespan": "12–15 yrs",
+      "size": "Large (8–18 lbs)",
+      "origin": "USA",
+      "overview": "Maine Coons are the largest domestic cat breed — tufted ears, bushy tails, and surprisingly dog-like personalities. They're sociable, curious, and great with kids.",
+      "care": "Brush 2x/week. Loves interactive play and puzzle feeders. Handles cold well but keep indoors.",
+      "health": "Prone to hypertrophic cardiomyopathy and hip dysplasia. Regular cardiac screenings from age 2 recommended."
+    }
+  ]
+}

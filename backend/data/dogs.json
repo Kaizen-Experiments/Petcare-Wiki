@@ -1,0 +1,49 @@
+{
+  "id": "dogs",
+  "name": "Dogs",
+  "emoji": "🐕",
+  "count": "360+ breeds",
+  "fill": "#FAEEDA",
+  "tc": "#412402",
+  "breeds": [
+    {
+      "id": "golden-retriever",
+      "name": "Golden Retriever",
+      "emoji": "🦮",
+      "tagline": "America's favourite family companion",
+      "tags": ["Friendly", "Intelligent", "Reliable"],
+      "lifespan": "10–12 yrs",
+      "size": "Large (55–75 lbs)",
+      "origin": "Scotland",
+      "overview": "The Golden Retriever is a medium-large dog known for its golden coat and gentle nature. Originally bred for retrieving waterfowl, Goldens are among the world's most beloved family dogs — patient, highly trainable, and relentlessly affectionate.",
+      "care": "Needs 1–2 hours of daily exercise. Brush 2–3x/week to manage shedding. Loves water and fetch. Highly food-motivated — great for training.",
+      "health": "Prone to hip dysplasia, certain cancers, and heart conditions. Regular vet checkups and joint supplements recommended from middle age."
+    },
+    {
+      "id": "french-bulldog",
+      "name": "French Bulldog",
+      "emoji": "🐾",
+      "tagline": "Big city dog, even bigger personality",
+      "tags": ["Adaptable", "Playful", "Low energy"],
+      "lifespan": "10–12 yrs",
+      "size": "Small (<28 lbs)",
+      "origin": "France",
+      "overview": "French Bulldogs are compact, muscular dogs with distinctive bat ears, ideal for apartment living. They require minimal exercise and are famously devoted companions.",
+      "care": "Low exercise needs — short walks suffice. Clean facial folds regularly. Avoid hot weather and strenuous activity.",
+      "health": "Brachycephalic breed — prone to breathing issues, joint problems, and spinal conditions. Avoid overheating at all costs."
+    },
+    {
+      "id": "labrador",
+      "name": "Labrador Retriever",
+      "emoji": "🐕",
+      "tagline": "Endless energy, endless love",
+      "tags": ["Outgoing", "Gentle", "Athletic"],
+      "lifespan": "11–13 yrs",
+      "size": "Large (55–80 lbs)",
+      "origin": "Canada",
+      "overview": "Labs have been among the most popular dogs for decades. Athletic, playful, and devoted — they excel as family pets, service dogs, and sporting companions.",
+      "care": "High energy — needs vigorous daily exercise. Monitor food intake, prone to obesity. Sheds seasonally.",
+      "health": "Hip and elbow dysplasia common. Watch for eye conditions and obesity-related issues."
+    }
+  ]
+}
